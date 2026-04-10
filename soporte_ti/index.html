@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Soporte TI Pro v6.1</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- SISTEMA DE NOTIFICACIONES (TOASTS) -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- PANTALLA DE ACCESO (V7.1 CÉDULA) -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card animate-up">
+      <div class="auth-header">
+        <span class="icon">🆔</span>
+        <h2>Bienvenido</h2>
+        <p>Ingresa tu número de identidad para continuar</p>
+      </div>
+      
+      <!-- Paso 1: Ingreso de Cédula -->
+      <form id="cedula-form" class="auth-form">
+        <div class="form-group">
+          <label>Número de Cédula</label>
+          <input type="text" id="auth-cedula" placeholder="Ej: 12345678" required>
+        </div>
+        <button type="submit" id="btn-entrar" class="btn-submit">Entrar al Portal</button>
+      </form>
+
+      <!-- Paso 2: Registro de Nombre (Solo usuarios nuevos, oculto por defecto) -->
+      <form id="reg-form" class="auth-form oculto">
+        <div class="form-group">
+          <label>¡Bienvenido! ¿Cuál es tu nombre?</label>
+          <input type="text" id="reg-nombre" placeholder="Nombre completo" required>
+        </div>
+        <button type="submit" class="btn-submit">Empezar a usar Soporte</button>
+      </form>
+
+      <p id="auth-error" class="error-text oculto"></p>
+    </div>
+  </div>
+
+  <!-- CONTENIDO DE LA APLICACIÓN -->
+  <div id="app-wrapper" class="app-wrapper oculto">
+    
+    <!-- Botón de menú para móviles -->
+    <button id="btn-menu-toggle" class="btn-menu-toggle">☰</button>
+    
+    <!-- Capa de fondo para cerrar menú -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    
+    <!-- BARRA LATERAL -->
+    <aside id="app-sidebar" class="sidebar">
+      <button id="btn-sidebar-close" class="btn-sidebar-close">✕</button>
+      <div class="sidebar-logo">
+        <span class="icon-logo">🛠️</span>
+        <h1>SupportPro</h1>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="user-view">
+          <span class="icon">📝</span> Reportar Fallo
+        </button>
+        <button id="nav-admin" class="nav-item oculto" data-view="admin-view">
+          <span class="icon">📊</span> Panel Técnico
+        </button>
+        <button id="nav-reports" class="nav-item oculto" data-view="reports-view">
+          <span class="icon">📈</span> Indicadores
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info-card">
+          <div class="user-avatar text-icon" id="user-avatar">?</div>
+          <div class="user-details">
+            <span id="user-display-email" class="email-text">Cargando...</span>
+            <span id="user-display-role" class="role-badge">USUARIO</span>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn-logout-pro">Cerrar Sesión</button>
+        <div class="version-tag">Build v6.1 Stable</div>
+      </div>
+    </aside>
+
+    <!-- PANEL PRINCIPAL -->
+    <main class="main-content">
+      
+      <!-- VISTA: FORMULARIO DE REPORTE -->
+      <section id="user-view" class="view-section active">
+        <div class="content-container">
+          <div class="hero-section">
+            <h2>Hola, ¿en qué podemos ayudarte hoy?</h2>
+            <p>Tu reporte será asignado a un técnico especialista de inmediato.</p>
+          </div>
+
+          <form id="ticket-form" class="pro-form card-glass">
+            <div class="form-group">
+              <label>Nombre del Solicitante</label>
+              <input type="text" id="tkt-nombre" placeholder="Nombre y apellido" required>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Área o Departamento</label>
+                <input type="text" id="tkt-departamento" placeholder="Ej: Tesorería, Talento Humano..." required>
+              </div>
+              <div class="form-group">
+                <label>Prioridad / Tipo</label>
+                <select id="tkt-categoria" required>
+                  <option value="" disabled selected>Tipo de incidencia...</option>
+                  <option value="Hardware">Hardware (Equipos)</option>
+                  <option value="Software">Software / Apps</option>
+                  <option value="Red">Red / Conexión</option>
+                  <option value="Seguridad">Seguridad / Accesos</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Descripción detallada</label>
+              <textarea id="tkt-descripcion" rows="4" placeholder="Ej: No funciona la impresora del segundo piso..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary-pro">Generar Reporte Técnico</button>
+          </form>
+
+          <!-- Mensaje de Éxito Moderno -->
+          <div id="success-feedback" class="success-panel card-glass oculto">
+            <div class="success-icon">✅</div>
+            <h3>Ticket Registrado con Éxito</h3>
+            <p>ID de seguimiento: <strong id="display-ticker-id">#0000</strong></p>
+            <button id="btn-reset-form" class="btn-outline-pro">Nuevo Reporte</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: PANEL DE GESTIÓN TÉCNICA -->
+      <section id="admin-view" class="view-section">
+        <div class="content-container-wide">
+          <header class="section-header">
+            <div>
+              <h2>Panel de Gestión Técnica</h2>
+              <p>Seguimiento y resolución de incidencias activas</p>
+            </div>
+            <div class="header-tools">
+              <button id="admin-export-csv" class="btn-tool" title="Exportar a CSV">📥</button>
+              <button id="admin-clear-db" class="btn-tool danger" title="Vaciar Base de Datos">🗑️</button>
+            </div>
+          </header>
+
+          <div class="kpi-mini-grid">
+            <div class="kpi-box">
+                <span class="label">Activos</span>
+                <span class="value" id="kpi-total">0</span>
+            </div>
+            <div class="kpi-box text-success">
+                <span class="label">Cerrados</span>
+                <span class="value" id="kpi-resolved">0</span>
+            </div>
+          </div>
+
+          <div class="table-wrapper card-glass">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Solicitante</th>
+                  <th>Departamento</th>
+                  <th>Incidencia</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tickets-table-body">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+            <div id="table-empty-state" class="empty-state-pro">
+              <div class="icon">📂</div>
+              <p>Bandeja de entrada vacía</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: DASHBOARD DE INDICADORES -->
+      <section id="reports-view" class="view-section">
+        <div class="content-container-wide">
+          <header class="section-header">
+            <h2>Dashboard Inteligente</h2>
+            <p>Analítica predictiva y volumen de carga por departamento</p>
+          </header>
+
+          <div class="stats-top-grid">
+            <div class="metric-card card-glass">
+              <h3>Distribución de Fallos</h3>
+              <div class="chart-wrapper">
+                <canvas id="category-chart"></canvas>
+              </div>
+            </div>
+            <div class="metrics-column">
+                <div class="metric-mini-card">
+                  <span class="label">Índice de Eficiencia</span>
+                  <span class="number" id="kpi-efficiency">0%</span>
+                </div>
+                <div class="metric-mini-card">
+                  <span class="label">Área Crítica</span>
+                  <span class="text" id="kpi-top-area">-</span>
+                </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- LIBRERÍAS EXTERNAS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- LÓGICA DE LA APP -->
+  <script src="app.js"></script>
+</body>
+</html>
